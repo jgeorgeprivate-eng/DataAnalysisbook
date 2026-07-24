@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4 &middot; Sampling &middot; Data Analysis</title>
+
+<style>
+:root{
+  --navy:#033F85; --navy2:#0a56ad; --mag:#A30046; --ink:#18202c; --muted:#5b6675;
+  --bg:#ffffff; --sidebar:#f5f7fb; --card:#f4f6fa; --line:#dde3ec; --figbg:#ffffff;
+  --shadow:0 1px 3px rgba(10,30,60,.08),0 6px 20px rgba(10,30,60,.06);
+}
+html[data-theme="dark"]{
+  --navy:#6aa6ff; --navy2:#8fbcff; --mag:#ff5c93; --ink:#e8edf5; --muted:#9aa6b8;
+  --bg:#0f141d; --sidebar:#141b26; --card:#182231; --line:#2a3446; --figbg:#f7f9fc;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--bg); line-height:1.62; font-size:17px;}
+h1,h2,h3,.chip,.brand,.toc a{font-family:'Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif;}
+a{color:var(--navy)}
+.layout{display:grid; grid-template-columns:300px 1fr; min-height:100vh}
+.sidebar{background:var(--sidebar); border-right:1px solid var(--line); padding:22px 20px 40px; position:sticky; top:0; height:100vh; overflow:auto}
+.brand{font-weight:700; font-size:20px; color:var(--navy); letter-spacing:.3px; line-height:1.2}
+.brand small{display:block; font-family:Arial; font-weight:400; font-size:12px; color:var(--muted); margin-top:4px; letter-spacing:.4px; text-transform:uppercase}
+.toc{margin-top:22px; font-size:14.5px}
+.toc .ch{display:flex; gap:8px; align-items:baseline; padding:7px 8px; border-radius:8px; color:var(--ink); text-decoration:none}
+.toc a.ch:hover{background:rgba(3,63,133,.06)}
+.toc .ch .num{color:var(--mag); font-weight:700; min-width:14px}
+.toc .ch.active{background:rgba(3,63,133,.09); color:var(--navy); font-weight:700}
+.toc .ch.soon{color:var(--muted)}
+.toc .ch.soon .num{color:var(--muted)}
+.toc .subs{list-style:none; margin:2px 0 8px 26px; padding:0; border-left:2px solid var(--line)}
+.toc .subs a{display:block; padding:5px 12px; color:var(--muted); text-decoration:none; font-size:13.5px; border-left:2px solid transparent; margin-left:-2px}
+.toc .subs a:hover{color:var(--navy)}
+.toc .subs a.on{color:var(--navy); border-left-color:var(--mag); font-weight:600}
+.soonlab{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 7px; margin-left:auto}
+.main{padding:0}
+.topbar{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px; padding:12px 26px; background:color-mix(in srgb,var(--bg) 88%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.topbar .crumb{color:var(--muted); font-size:13.5px}
+.topbar .crumb b{color:var(--ink)}
+.spacer{flex:1}
+.iconbtn{border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:9px; padding:7px 11px; cursor:pointer; font-size:14px}
+.iconbtn:hover{border-color:var(--navy); color:var(--navy)}
+#menuBtn{display:none}
+.content{max-width:760px; margin:0 auto; padding:30px 26px 90px}
+.chaptag{color:var(--mag); font-weight:700; letter-spacing:1.2px; text-transform:uppercase; font-size:13px; font-family:Arial}
+h1{font-size:40px; line-height:1.08; margin:.15em 0 .35em; color:var(--ink); font-weight:700}
+.lead{font-size:19px; color:var(--ink)}
+h2{font-size:27px; margin:2.2em 0 .5em; color:var(--navy); font-weight:700; scroll-margin-top:70px}
+h2 .s{color:var(--mag); font-weight:700; margin-right:.4em}
+h3{font-size:19px; margin:1.6em 0 .3em; color:var(--ink); font-weight:700}
+p{margin:.7em 0}
+.content ul,.content ol{margin:.6em 0; padding-left:1.3em}
+.content li{margin:.3em 0}
+code{background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:14.5px}
+.eq{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:1.1em 0; overflow-x:auto; text-align:center; box-shadow:var(--shadow)}
+figure{margin:1.4em 0; text-align:center}
+figure .fw{background:var(--figbg); border:1px solid var(--line); border-radius:12px; padding:14px; box-shadow:var(--shadow)}
+figure img{max-width:100%; height:auto; border-radius:6px}
+figcaption{color:var(--muted); font-size:13.5px; margin-top:8px}
+table.data{border-collapse:collapse; margin:1.1em auto; font-size:15.5px; box-shadow:var(--shadow); border-radius:10px; overflow:hidden}
+table.data th{background:var(--navy); color:#fff; font-family:'Arial Narrow',Arial; font-weight:700; padding:9px 16px; text-align:center}
+table.data td{padding:8px 16px; text-align:center; border-top:1px solid var(--line)}
+table.data tr.total td{font-weight:700; background:rgba(163,0,70,.07)}
+.summary{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--mag); border-radius:12px; padding:14px 18px; margin:1.6em 0; box-shadow:var(--shadow)}
+.summary h4{margin:0 0 6px; font-family:'Arial Narrow',Arial; color:var(--navy); font-size:15px; letter-spacing:.6px; text-transform:uppercase}
+.summary ol,.summary ul{margin:.2em 0 0; padding-left:1.2em}
+.summary li{margin:.3em 0; font-size:15.5px}
+.callout{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:12px; padding:6px 18px; margin:1.4em 0; box-shadow:var(--shadow)}
+.videocard{display:flex; gap:0; align-items:stretch; text-decoration:none; color:inherit; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:1.4em 0; box-shadow:var(--shadow); transition:transform .12s, border-color .12s}
+.videocard:hover{transform:translateY(-2px); border-color:var(--navy)}
+.videocard .thumb{position:relative; width:200px; min-width:200px; background:#0b1a33 center/cover no-repeat}
+.videocard .thumb img{width:100%; height:100%; object-fit:cover; display:block; opacity:.92}
+.videocard .play{position:absolute; inset:0; display:flex; align-items:center; justify-content:center}
+.videocard .play span{width:52px; height:52px; border-radius:50%; background:var(--mag); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.videocard .play svg{width:22px; height:22px; margin-left:3px; fill:#fff}
+.videocard .vbody{padding:14px 16px; display:flex; flex-direction:column; justify-content:center}
+.videocard .vk{font-size:11px; text-transform:uppercase; letter-spacing:.7px; color:var(--mag); font-weight:700}
+.videocard .vt{font-size:17px; font-weight:700; margin:3px 0; font-family:'Arial Narrow',Arial}
+.videocard .vl{font-size:13px; color:var(--muted)}
+.answer{margin:1em 0; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; box-shadow:var(--shadow)}
+.answer>summary{cursor:pointer; padding:11px 16px; font-family:'Arial Narrow',Arial; font-weight:700; color:var(--navy); list-style:none; display:flex; align-items:center; gap:9px}
+.answer>summary::-webkit-details-marker{display:none}
+.answer>summary::before{content:"\25BA"; color:var(--mag); font-size:11px}
+.answer[open]>summary::before{content:"\25BC"}
+.answer .abody{padding:2px 16px 14px}
+.answer .abody p{margin:.45em 0}
+.qcard{border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:12px; padding:6px 18px 10px; margin:1.4em 0; box-shadow:var(--shadow); background:var(--bg)}
+.qcard h3{margin-top:.7em}
+.interactive{margin:1.6em 0}
+.interactive .ibar{display:flex; align-items:center; gap:8px; font-size:12px; text-transform:uppercase; letter-spacing:.7px; color:var(--navy); font-weight:700; font-family:'Arial Narrow',Arial; margin-bottom:8px}
+.interactive .ibar .dot{width:8px; height:8px; border-radius:50%; background:var(--mag)}
+.interactive iframe{width:100%; height:560px; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); background:var(--bg)}
+.pager{display:flex; justify-content:space-between; gap:12px; margin-top:50px; border-top:1px solid var(--line); padding-top:22px}
+.pager a{flex:1; text-decoration:none; border:1px solid var(--line); border-radius:12px; padding:14px 16px; color:var(--ink)}
+.pager a:hover{border-color:var(--navy)}
+.pager .dir{font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted)}
+.pager .ttl{font-weight:700; color:var(--navy); font-family:'Arial Narrow',Arial; font-size:17px}
+.pager a.disabled{opacity:.4; pointer-events:none}
+.pager a.next{text-align:right}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed; z-index:40; width:300px; left:-320px; transition:left .22s; box-shadow:var(--shadow)}
+  .sidebar.open{left:0}
+  #menuBtn{display:inline-block}
+  .videocard .thumb{width:130px; min-width:130px}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand">Data Analysis<small>Melbourne Business School &middot; SEMBA</small></div>
+<nav class="toc">
+<a class="ch" href="SEMBA_DDM_00_Introduction.html"><span class="num"></span><span>Introduction</span></a>
+<a class="ch" href="SEMBA_DDM_01_Descriptive_statistics.html"><span class="num">1</span><span>Descriptive statistics</span></a>
+<a class="ch" href="SEMBA_DDM_02_Graphs.html"><span class="num">2</span><span>Graphs</span></a>
+<a class="ch" href="SEMBA_DDM_03_Probability_distributions.html"><span class="num">3</span><span>Probability distributions</span></a>
+<a class="ch active" href="#top"><span class="num">4</span><span>Sampling</span></a>
+<ul class="subs">
+<li><a href="#s1" class="on">1&nbsp;&nbsp;Sampling methods</a></li>
+<li><a href="#s2">2&nbsp;&nbsp;Ethics in sampling</a></li>
+</ul>
+<a class="ch" href="SEMBA_DDM_05_Estimation_and_hypothesis_testing.html"><span class="num">5</span><span>Estimation and hypothesis testing</span></a>
+<a class="ch" href="SEMBA_DDM_06_Regression.html"><span class="num">6</span><span>Regression</span></a>
+</nav></aside>
+<div class="main">
+  <div class="topbar">
+    <button class="iconbtn" id="menuBtn" aria-label="Menu">&#9776;</button>
+    <div class="crumb">Chapter 4 &middot; Sampling</div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle dark mode">&#9789; Theme</button>
+  </div>
+  <main class="content">
+  <span id="top"></span>
+  
+<div class="chaptag">Chapter 4</div>
+<h1>Sampling</h1>
+<p class="lead">The way statistics subjects are taught, data is often assumed to already exist. But in many cases you need to collect the data by sampling.</p>
+<p>Sampling is not always straightforward and it is an important topic of its own. We will not have time to go into depth here but will do a quick overview of some key points to consider.</p>
+
+<h2 id="s1"><span class="s">1</span>Sampling methods</h2>
+<p>For any of the statistical methods we are learning in this subject to be of any validity, the data that is collected and analysed must be representative of the whole population.</p>
+<p>There is no way of knowing this (short of collecting data on the whole population) except by ensuring that the sample is completely random. The statistical methods we use do have a built-in expectation that the sample, just because it is random, will not be a perfect representation of the population. Our statistical methods explicitly take this uncertainty into account and they also account for the fact that bigger samples are likely to be more representative of the population because any idiosyncrasies with particularly unusual observations will be less influential and therefore have less of an effect when they are part of a larger group. So generally, bigger samples are always better (see the section on sample size for more details on this).</p>
+<p>But the sample must be random and not biased in any way.</p>
+<p>Bias is introduced into a sample any time that one segment of the population is more likely to be chosen than another segment. While this can happen in many ways we will highlight here three types of error to watch out for.</p>
+<h3>Sampling bias</h3>
+<p>Any time you use a sampling method that makes some people more likely to be included than others, there is sampling bias.</p>
+<p>An example might be doing a door-to-door survey on a weekday afternoon. While you might literally knock on random doors, the people who are home at that time of day are not a random sample of the population &ndash; some people are more likely to be there than others &ndash; therefore you will end up with a biased sample.</p>
+<p>Note that increasing the size of this sample (if you use the same sampling method) will not help. To correct for this bias you must use a different selection or sampling method that you are confident gives every person in the population an equal chance of being chosen for the sample.</p>
+<h3>Response bias</h3>
+<p>Response bias occurs when the questions you ask are invasive or difficult to understand and therefore the answers people give are not accurate (either because they deliberately give you a false answer or because they make a mistake).</p>
+<p>Some surveys have scales that are not intuitive and people mistakenly put 10 out of 10 because they are happy when in fact the scale goes from 1 (very good) to 10 (very poor). In surveys that ask quite personal questions, asking them face to face can often result in response bias as people are embarrassed or unwilling to &ldquo;own up&rdquo; to certain answers in front of someone else (anonymous written surveys can give much better results). As an example, surveys on drug use or illegal behaviour are particularly difficult to design in such a way that honest answers are given &ndash; even with an anonymous written survey. There are some very clever techniques invented for these kinds of situations but even the best techniques are not foolproof.</p>
+<p>Whenever there is response bias you will end up with a biased sample (where the answers are not representative of the true state of the population) and increasing the size of the sample will not increase the accuracy of your results.</p>
+<h3>Non-response bias</h3>
+<p>When some people get a survey but don&rsquo;t answer some or all of the questions you have the potential for non-response bias. Of course it is always difficult to get 100% of people to answer a survey but the important question to consider is: are the people who didn&rsquo;t respond different in some way from the people who did? Suppose you do a customer satisfaction survey and only 10% of customers respond. There would be non-response bias if the 90% of customers who didn&rsquo;t respond were the ones who were generally happy with the service and therefore didn&rsquo;t feel any urgent need to answer the satisfaction survey. If you tried to draw conclusions about all your customers from the results of the survey you might vastly overestimate the dissatisfaction that customers were feeling.</p>
+<p>Non-response bias can&rsquo;t be mitigated by increasing the size of the sample. The only thing that will help is trying to find a way to sample the people who didn&rsquo;t return the survey. This can be done in a few different ways including trying a different contact method for at least a subset of the non-respondents.</p>
+<div class="summary"><h4>Summary</h4><ol>
+<li>Statistical methods assume that sample data was collected randomly and is unbiased.</li>
+<li>Sampling bias is when there is a non-random selection of people in a sample.</li>
+<li>Response bias is when the answers given in a survey are wrong or misleading.</li>
+<li>Non-response bias is when the people who don&rsquo;t answer a survey have particular characteristics which mean they are unrepresented or underrepresented in the sample &ndash; and the sample is therefore not random.</li></ol></div>
+
+<h2 id="s2"><span class="s">2</span>Ethics in sampling</h2>
+<p>University ethics committees are extremely careful about how sampling is done and the way experiments are conducted. There are some important and challenging ethical considerations when collecting data.</p>
+<p>But while universities and research institutes are aware of these considerations and take them very seriously, companies often undertake very similar activities with much less awareness of the ethical implications of their actions.</p>
+<p>Some basics of sampling ethics are that when someone is asked questions they should know:</p>
+<ol>
+<li>who is asking;</li>
+<li>what the information may be used for;</li>
+<li>how their personal information may be shared and what measures will be taken to preserve their privacy.</li></ol>
+<p>Some kinds of market research are more like experiments than surveys. For example, some market research involves filming customers to observe their actual buying behaviour. Other research involves intervening in some way (for example a role play in a research lab where a customer interacts with a researcher or a fellow customer so that the interaction can be monitored and analysed). Interventions are important and valuable as ways of learning more but they must also be treated quite carefully since some interventions may prompt new or different behaviour which is then, to a certain extent, the ethical responsibility of the researcher.</p>
+<p>A very extreme example of this kind of intervention was a 1971 research project called the &ldquo;Stanford Prison Experiments&rdquo;. Willing student volunteers were allocated randomly to be guards or prisoners and then kept for days in a prison-like environment in the basement of Stanford&rsquo;s psychology department. The guards quickly degenerated into bullies and the prisoners were, in some cases, quite seriously psychologically abused. In one sense this kind of experiment teaches us an enormous amount about human behaviour, but even though the students were informed and willing, the researchers bore a huge ethical responsibility for the aftermath and the lifetime (in some cases) of psychological damage caused to participants.</p>
+<p>If you think this is far-fetched, note that the dynamics of many TV reality shows such as Big Brother and Survivor contain similar elements and are produced purely for profit rather than any desire to learn about human nature.</p>
+<p>Other kinds of interventions are controlled studies in medicine. When a new drug is being tested, typically a random group of people are given the drug while another random group is given a placebo. Even though participants are told that there is a chance they will get a placebo (that is, not receive the new drug treatment), are there ethical implications in not treating some of the participants?</p>
+<p>Double-blind testing is the gold standard in medicine. &ldquo;Double blind&rdquo; means that not only do the recipients not know who is getting the real drug and who is getting the placebo, but the researchers interacting with the recipients don&rsquo;t know either &ndash; so that there is no chance of anyone being unconsciously treated differently.</p>
+<p>By testing a new drug against a placebo with people assigned randomly to receive one or the other, researchers can be sure that biases are eliminated and that any differences in results are because of the drug. A placebo is used (rather than simply not doing anything at all with the non-drug-receiving group) because it has been shown that there are health effects (the &ldquo;placebo effect&rdquo;) from simply believing you are (or might be) being treated and it is necessary to control for these in order to determine the extra effect of the real drug over and above the placebo effect.</p>
+<div class="qcard"><h3>Example: AIDS drug testing in Africa</h3>
+<p>The following information from Wikipedia outlines one view of a controversial drug testing program in Africa.</p>
+<p><strong>HIV/AIDS short-course AZT testing in Zimbabwe (1994&ndash;1998).</strong> AZT trials conducted on HIV-positive African subjects by U.S. physicians and the University of Zimbabwe were not performed with proper informed consent. The United States began testing AZT treatments in Africa in 1994, through projects funded by the Centers for Disease Control (CDC) and the National Institutes of Health (NIH). It included testing of over 17,000 women for a medication that prevents mother-to-child transmission of HIV/AIDS. The subjects did not fully understand the testing methods, the effectiveness, the possible dangers, or the nature of a placebo in testing situations. They were also told about the trials under duress. Half of these women received a placebo that has no effect, which means that transmission was likely. As a result, an estimated 1000 babies contracted HIV/AIDS although a proven life-saving regimen already existed. The CDC ended the short-course testing in 1998 after they announced they had enough information from Thailand trials.</p>
+<p><strong>Questions to ponder:</strong></p>
+<ol>
+<li>Many of the women in the trial would not have had the financial means to access the proven alternative drug treatments if they were not participating in the trial. Does this mean that the use of placebos is justified in poorer countries if trial participants would not be able to afford treatments for their conditions?</li>
+<li>What would be ethically valid and statistically viable ways to test a new therapy (such as a short-course drug treatment) when an existing therapy is already available and known to be effective?</li></ol></div>
+<div class="summary"><h4>Summary</h4><ol>
+<li>Some principles of sampling and research ethics: informed consent; anonymity and privacy where reasonable; consideration of possible physical or psychological effects of research.</li>
+<li>Controlled experiments can be very effective ways of testing something but can have profound ethical implications when groups are treated differently.</li></ol></div>
+
+  <div class="pager"><a class="prev" href="SEMBA_DDM_03_Probability_distributions.html"><div class="dir">Previous</div><div class="ttl">&larr; 3 · Probability distributions</div></a><a class="next" href="SEMBA_DDM_05_Estimation_and_hypothesis_testing.html"><div class="dir">Next</div><div class="ttl">5 · Estimation and hypothesis testing &rarr;</div></a></div>
+  </main>
+</div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded',function(){  });
+  var mb=document.getElementById('menuBtn'), sb=document.getElementById('sidebar');
+  mb.addEventListener('click',function(){sb.classList.toggle('open');});
+  var tb=document.getElementById('themeBtn'), root=document.documentElement;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.setAttribute('data-theme', dark?'dark':'light');
+  tb.addEventListener('click',function(){root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark'?'light':'dark');});
+  var subs=[].slice.call(document.querySelectorAll('.toc .subs a'));
+  var secs=subs.map(a=>document.querySelector(a.getAttribute('href')));
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY+120, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    subs.forEach(a=>a.classList.remove('on')); if(subs[idx]) subs[idx].classList.add('on');
+  },{passive:true});
+</script>
+</body>
+</html>
